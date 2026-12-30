@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib hashToG2 is the RFC 9380 BLS12381G2_XMD:SHA-256_SSWU_RO_ suite: model hash_to_field, sum of two E.3 isogeny images of 6.6.2 SSWU points, then clearing",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, HashToG2SuiteExact.result proves, for every square-root choice sqrt on Fp2 and all msg, dst with dst nonempty and msg.size + 323 < 2^61, dst.size + 17 < 2^61: there are P and us : Vector Fp2 2 with hashToG2 msg dst = .ok P, hashToFieldFp2 msg dst 2 = .ok us, the RFC 9380 section 5.2 model hash_to_field of the same msg and dst returning exactly the coordinates of us[0], us[1] in that order, P valid, and the group element of P equal to cofactorHom applied to the sum, taken before clearing, of the RFC 9380 Appendix E.3 isogeny images of the section 6.6.2 SSWU model points of us[0] and us[1], with the section 8.8.2 constants A' = 240 i, B' = 1012 (1 + i), Z = -(2 + i) and the Fp2 sgn0.",
+  "novelty": "EthLib proves each link of the G2 hash separately: the executed hash_to_field equals the section 5.2 model (hashToFieldFp2_eq_spec), the executed SSWU and isogeny of one element equal the models (toPoint_isoMapG2_simpleSwu_eq_spec), and clearing is the cofactor homomorphism. SOUNDNESS records totality, subgroup membership and indifferentiability assuming a near-uniform sum, but no theorem ties the executed hashToG2 output to the composed suite. This result states the end-to-end equality for the executed function, fixing the joins that per-link theorems do not see: the element count and order, the same msg and dst for expansion and the field step, and addition of the two mapped points before clearing rather than after.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Cryptography/Proofs/Bls/SimpleSwuModel.lean#L177",
+      "relationship": "toPoint_isoMapG2_simpleSwu_eq_spec: the one-element SSWU and isogeny bridge, used here twice."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/EthLib/Cryptography/Proofs/Bls/ExpandMessage.lean#L343",
+      "relationship": "hashToFieldFp2_eq_spec: the executed hash_to_field equals the model, used here at count 2."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/peb-w8-rfc9380-iso3-hom-dual.json",
+      "relationship": "Credited: the E.3 isogeny is a group homomorphism. Not imported; this result is about the executed suite composition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1800",
+      "relationship": "Closed: classification of when hash-to-curve succeeds. It does not identify the output with the suite model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6921",
+      "relationship": "Open, same author: MAP_FP2_TO_G2 output for a single field element. Not imported or declared; this result is the two-element hash with the sum before clearing."
+    }
+  ],
+  "research_direction": "End-to-end identification of the executed EthLib hashToG2 with the RFC 9380 BLS12381G2_XMD:SHA-256_SSWU_RO_ suite model.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the track submissions and open, merged and closed track pull requests on 2026-12-30 for hashToG2, hash to G2, BLS12381G2_XMD, hashToFieldFp2 and hash_to_curve G2. Closest: closed #1800 (classification of hash-to-curve success), credited peb-w8-rfc9380-iso3-hom-dual (isogeny homomorphism) and rfc9380-expand-message-xmd-domain-sep-rom (XMD separation); none states the executed hashToG2 output as the RFC 9380 suite composition.",
+        "reference": "https://www.rfc-editor.org/rfc/rfc9380",
+        "title": "RFC 9380: Hashing to Elliptic Curves",
+        "authors": [
+          "A. Faz-Hernandez",
+          "S. Scott",
+          "N. Sullivan",
+          "R. S. Wahby",
+          "C. A. Wood"
+        ],
+        "relationship": "Defines the BLS12381G2_XMD:SHA-256_SSWU_RO_ suite: hash_to_field with count 2, map_to_curve on each, sum, clear_cofactor."
+      },
+      {
+        "priority_evidence": "Searched the track submissions and open, merged and closed track pull requests on 2026-12-30 for hashToG2, hash to G2, BLS12381G2_XMD, hashToFieldFp2 and hash_to_curve G2. Closest: closed #1800 (classification of hash-to-curve success), credited peb-w8-rfc9380-iso3-hom-dual (isogeny homomorphism) and rfc9380-expand-message-xmd-domain-sep-rom (XMD separation); none states the executed hashToG2 output as the RFC 9380 suite composition.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md",
+        "title": "EthLib SOUNDNESS.md, BLS hash to curve",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Records the per-link theorems; no composed suite equality."
+      }
+    ],
+    "discovery_basis": "Searched the track submissions and open, merged and closed track pull requests on 2026-12-30 for hashToG2, hash to G2, BLS12381G2_XMD, hashToFieldFp2 and hash_to_curve G2. Closest: closed #1800 (classification of hash-to-curve success), credited peb-w8-rfc9380-iso3-hom-dual (isogeny homomorphism) and rfc9380-expand-message-xmd-domain-sep-rom (XMD separation); none states the executed hashToG2 output as the RFC 9380 suite composition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-bls12381-hash-to-g2-rfc9380-suite-exact.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-bls12381-hash-to-g2-rfc9380-suite-exact.json --lean at the declared track pin."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by Mojtabaa09; compiled with Lean 4.36.0 against EthLib ffee2219, axioms propext, Classical.choice, Quot.sound."
+  },
+  "limitations": "The result composes pinned per-link theorems; its content is the exact wiring of the suite on the executed function. Size bounds on msg and dst are those of the pinned hash_to_field theorem. No defect is claimed."
+}
