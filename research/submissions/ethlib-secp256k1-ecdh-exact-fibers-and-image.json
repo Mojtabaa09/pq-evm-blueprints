@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-secp256k1-ecdh-exact-fibers-and-image.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-secp256k1-ecdh-exact-fibers-and-image.json --lean at the declared track pin."
+  },
+  "title": "Executed secp256k1 ECDH: for a valid public key, nonzero scalars share a secret iff b = ±a; every fibre has 2 keys, the image has (n-1)/2 secrets",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, EcdhExact.result proves, for every secp256k1 point pk that is on the curve and not infinity: (1) for nonzero scalars a, b in Fn, ecdh a pk = ecdh b pk holds exactly when a = b or a = -b; (2) for every nonzero a, exactly two scalars b in Fn satisfy ecdh b pk = ecdh a pk; (3) the set of 32-byte secrets z with ecdh a pk = .ok z for some nonzero a has exactly (Fn.modulus - 1) / 2 elements. All three are about the executed EthLib function Secp256k1.ecdh, which returns the big-endian x coordinate of a * pk.",
+  "novelty": "EthLib records ecdh_eq_ok_iff (SOUNDNESS.md line 1003), which states ECDH in the group of the curve, but nothing on when two keys share a secret or how many secrets exist. Here the x-coordinate collision of a * pk and b * pk is classified exactly (b = a or b = -a, using that pk has prime order n), the fibres of the executed map are shown to have size exactly two, and counting the nonzero scalars by fibres gives the exact image size (n - 1) / 2. This bounds what an observer of one secret learns about the key and fixes the secret space of executed ECDH.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L1003",
+      "relationship": "ecdh_eq_ok_iff: ECDH as x-coordinate of the scalar product. Used here; it states no collision, fibre or image count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/1675",
+      "relationship": "Closed: classification of secp256k1 encoding, ECDH and recovery success. It does not count fibres or the image."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6524",
+      "relationship": "Closed: RLPx ECIES with a negated recipient key gives the same protocol messages. It concerns the protocol layer, not the exact collision set or counts of ecdh."
+    }
+  ],
+  "research_direction": "Exact collision classification, fibre size 2 and image size (n-1)/2 for the executed secp256k1 ECDH of EthLib.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the track submissions and open, merged and closed track pull requests on 2026-12-30 for ecdh, ECDH secp256k1, ecdh_eq_ok_iff and ECIES. Closest: closed #1675 (encoding, ECDH and recovery classification), closed #6524 and #6322 (RLPx ECIES negated keys); none states the exact fibre size or image size of executed ECDH.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L1003",
+        "title": "EthLib SOUNDNESS.md, secp256k1 ECDH",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Records only ecdh_eq_ok_iff for ECDH."
+      },
+      {
+        "priority_evidence": "Searched the track submissions and open, merged and closed track pull requests on 2026-12-30 for ecdh, ECDH secp256k1, ecdh_eq_ok_iff and ECIES. Closest: closed #1675 (encoding, ECDH and recovery classification), closed #6524 and #6322 (RLPx ECIES negated keys); none states the exact fibre size or image size of executed ECDH.",
+        "reference": "https://www.secg.org/sec1-v2.pdf",
+        "title": "SEC 1: Elliptic Curve Cryptography, version 2.0",
+        "authors": [
+          "Certicom Research"
+        ],
+        "relationship": "Defines the ECDH primitive as the x coordinate of the shared point; the ±a symmetry is folklore, stated and counted here for the executed code."
+      }
+    ],
+    "discovery_basis": "Searched the track submissions and open, merged and closed track pull requests on 2026-12-30 for ecdh, ECDH secp256k1, ecdh_eq_ok_iff and ECIES. Closest: closed #1675 (encoding, ECDH and recovery classification), closed #6524 and #6322 (RLPx ECIES negated keys); none states the exact fibre size or image size of executed ECDH."
+  },
+  "limitations": "Only nonzero scalars and valid, non-infinity public keys are covered; the zero scalar is rejected by ecdh. No defect is claimed.",
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by Mojtabaa09; compiled with Lean 4.36.0 against EthLib ffee2219, axioms propext, Classical.choice, Quot.sound."
+  }
+}
