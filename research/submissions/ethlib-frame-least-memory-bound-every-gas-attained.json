@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-frame-least-memory-bound-every-gas-attained.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-frame-least-memory-bound-every-gas-attained.json --lean at the declared track pin."
+  },
+  "title": "EthLib frame memory: for every execution gas G the least bound is 32w, w the largest word count with 3w + w*w/512 <= G, attained by a 4-opcode frame",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, processTransactionWith_inv_of_gas_le_least_memory proves, at every fork and for every G: (1) there is w with 3w + w*w/512 <= G < 3(w+1) + (w+1)(w+1)/512 such that, in every successful processTransactionWith run whose message gets at most G execution gas, every invariant kept by steps of frames with memory at most 32w bytes (and whose memory charges past 32w bytes halt out of gas) holds at the end; (2) from Shapella, for every w >= 2048 with 32(w-1) < 2^256, at gas 3w + w*w/512 + 8 the same w is still the largest fitting word count, and the frame of PUSH0 PUSH32 (32(w-1)) MSTORE STOP stops with no error and exactly 32w bytes of memory, for every message with that code, every state, substate, bound and child runner.",
+  "novelty": "EthLib's processTransactionWith_inv_of_gas_le_memory (SOUNDNESS.md line 14968) bounds memory by 32 * floor(sqrt(512 G)), which drops the linear part 3w of the memory price and is not least. The credited ethlib-frame-memory-bound-attained-valid-tx-below settles exactness only at G = 2^24 and its two valid-transaction values. Here the bound is replaced by the least bound 32w(G) using the full price 3w + w*w/512, for every G, and attainment is proved on the explicit infinite family G = price(w) + 8, w >= 2048, so the bound cannot be lowered on that family.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L14968",
+      "relationship": "processTransactionWith_inv_of_gas_le_memory: the sqrt bound this result sharpens to the least bound for every G."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib-frame-memory-bound-attained-valid-tx-below.json",
+      "relationship": "Credited: exact memory bound at G = 2^24 and the valid-transaction values. This result covers every G and an infinite attaining family; it does not import it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2979",
+      "relationship": "Open: classification of the memory-gas-cost export. Price function only; no frame bound or attainment."
+    }
+  ],
+  "research_direction": "Least frame memory bound 32w(G) from the full memory price, for every execution gas G, with an attaining 4-opcode frame family.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched the track submissions and open, merged and closed track pull requests on 2026-12-30 for least memory, inv_of_gas_le_memory, memory bound, memory price and TX_MAX_GAS_LIMIT. Closest: the credited ethlib-frame-memory-bound-attained-valid-tx-below (one gas value 2^24 and its two valid-transaction values) and the open classifications #2971 and #2979 of the memory-cost exports; none gives the least bound for every gas value.",
+        "reference": "https://github.com/ethereum/EthLib/blob/ffee2219818fbdc0d74e95989ac0fa97f3c796eb/SOUNDNESS.md#L14968",
+        "title": "EthLib SOUNDNESS.md, memory bound of a frame",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Records the sqrt bound as the frame memory bound."
+      },
+      {
+        "priority_evidence": "Searched the track submissions and open, merged and closed track pull requests on 2026-12-30 for least memory, inv_of_gas_le_memory, memory bound, memory price and TX_MAX_GAS_LIMIT. Closest: the credited ethlib-frame-memory-bound-attained-valid-tx-below (one gas value 2^24 and its two valid-transaction values) and the open classifications #2971 and #2979 of the memory-cost exports; none gives the least bound for every gas value.",
+        "reference": "https://ethereum.github.io/yellowpaper/paper.pdf",
+        "title": "Ethereum: A Secure Decentralised Generalised Transaction Ledger (Yellow Paper)",
+        "authors": [
+          "Gavin Wood"
+        ],
+        "relationship": "Defines the memory cost 3a + a^2/512 in words that the bound inverts."
+      }
+    ],
+    "discovery_basis": "Searched the track submissions and open, merged and closed track pull requests on 2026-12-30 for least memory, inv_of_gas_le_memory, memory bound, memory price and TX_MAX_GAS_LIMIT. Closest: the credited ethlib-frame-memory-bound-attained-valid-tx-below (one gas value 2^24 and its two valid-transaction values) and the open classifications #2971 and #2979 of the memory-cost exports; none gives the least bound for every gas value."
+  },
+  "limitations": "Attainment is proved for w >= 2048 (below that the 8 gas of opcode overhead may cross into the next word) and from Shapella (PUSH0). The upper bound holds at every fork. No defect is claimed.",
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Submitted by Mojtabaa09; compiled with Lean 4.36.0 against EthLib ffee2219, axioms propext, Classical.choice, Quot.sound."
+  }
+}
