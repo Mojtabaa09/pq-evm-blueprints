@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Mainnet spotlight: MLDSA44J2Checks unit bytecode, every call data: halts cleanly iff gas >= 3,996, returns one word, zero iff every compared lane pair agrees",
+  "claim": "Over pinned EthLib ffee2219818fbdc0d74e95989ac0fa97f3c796eb, Mldsa44J2.result proves, for every fork from Shapella, every message, gas, state, substate, bound and child runner, that runFrame on the exact 784-byte runtime code of units/MLDSA44J2Checks.hex at nconsigny/evm-pq-verifiers@1329b29e7bb8516b7821fa4ab6043696b4d321e76a5bb60c354fb9800a017fff (bytes written literally in the statement) returns a frame s with: s.error = none iff 3996 <= gas; on success the frame has stopped, spent exactly 3,996 gas, left state and substate unchanged and output one 32-byte word w; and w = 0 iff (a) for each of the 17 lanes i < 17 the call-data word at 3020 + 32i agrees, on the low 192 bits, with the word at 2412 + 24i combined with the three 8-byte packed limbs at 3932, 4212 and 4492 + 8i, (b) for each lane 17 <= i < 25 the words at 3020 + 32i and 2412 + 24i agree on the low 192 bits, and (c) the word at 4652 equals the repacking of the top 64 bits of the words at 3020, 3052, 3084 and 3116. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "A functional specification of an ML-DSA-44 verifier unit over its actual assembled bytecode: the exact predicate the unit's answer word encodes, together with the exact gas threshold and the unchanged state, for every call data and every fork from Shapella. The proof executes the 784 bytes symbolically in EthLib.Execution.Evm and identifies the XOR/AND/OR accumulation with the three comparison families (a)-(c). The open #6946 and #6948 treat the different ML-DSA-65 unit (MLDSA65J2Checks); this is the ML-DSA-44 unit, whose bytecode, offsets, lane counts and gas differ.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6946",
+      "relationship": "Open, other author: MLDSA65J2Checks (ML-DSA-65 unit) gas threshold and 32-byte output. Different unit; not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6948",
+      "relationship": "Open, other author: MLDSA65J2Checks returns zero iff the junctions match. Different unit (ML-DSA-65); not imported."
+    },
+    {
+      "reference": "https://github.com/nconsigny/evm-pq-verifiers/blob/1329b29e7bb8516b7821fa4ab6043696b4d321e76a5bb60c354fb9800a017fff/units/MLDSA44J2Checks.hex",
+      "relationship": "The pinned 784-byte runtime code, written literally in the statement."
+    }
+  ],
+  "research_direction": "Mainnet spotlight: functional and gas specifications of evm-pq-verifiers units over their assembled bytecode in EthLib.Execution.Evm.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "priority_evidence": "Searched open, merged and closed track pull requests and the credited submissions on 2026-12-31 for MLDSA44J2Checks, MLDSA44J2 and J2Checks: only #6946 and #6948, both on the ML-DSA-65 unit.",
+        "reference": "https://github.com/nconsigny/evm-pq-verifiers",
+        "title": "nconsigny/evm-pq-verifiers (Mainnet Spotlight pin 1329b29)",
+        "authors": [
+          "nconsigny"
+        ],
+        "relationship": "Source of the unit bytecode and its geas program."
+      }
+    ],
+    "discovery_basis": "The unit bytecode was executed symbolically from its pinned bytes; the comparison families were read off the XOR/AND/OR accumulation and then proved in Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-mainnet-spotlight-mldsa44-j2checks-unit-bytecode-exact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-mainnet-spotlight-mldsa44-j2checks-unit-bytecode-exact.json --lean. Selected theorem: Mldsa44J2.result (no dependencies). Checked axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Symbolic execution and Lean formalisation by AI agents (Claude Code and teammate agents) operated by the account holder; one self-contained file."
+  },
+  "limitations": "(1) The unit alone, called directly; how a full ML-DSA-44 verifier composes it is not treated. (2) The predicate is stated on call-data words as the unit compares them; its link to FIPS 204 encodings is not proved here. (3) No bug is claimed."
+}
